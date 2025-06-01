@@ -11,11 +11,11 @@ const Terminal = () => {
   useEffect(() => {
     const lines = [
       { text: "$ ", delay: 500 },
-      { text: "create-game Make a space shooter with neon graphics", delay: 100, finalDelay: 800 },
-      { text: "\n✨ Generating game assets...", delay: 50, finalDelay: 500 },
-      { text: "\nCreating game logic...", delay: 50, finalDelay: 500 },
-      { text: "\nOptimizing for web...", delay: 50, finalDelay: 700 },
-      { text: "\n🎮 Game ready! Play now or customize further.", delay: 50, finalDelay: 0 }
+      { text: "build-pc I have ₱35,000 budget and prefer AMD", delay: 100, finalDelay: 800 },
+      { text: "\n💻 Analyzing your requirements...", delay: 50, finalDelay: 500 },
+      { text: "\nSearching compatible parts...", delay: 50, finalDelay: 500 },
+      { text: "\nOptimizing for upgradability...", delay: 50, finalDelay: 700 },
+      { text: "\n🎯 Perfect build found! Ryzen 5 + RX 6600 combo ready.", delay: 50, finalDelay: 0 }
     ];
 
     let currentText = '';
@@ -71,7 +71,7 @@ const Terminal = () => {
         <div className="terminal-button close-button"></div>
         <div className="terminal-button minimize-button"></div>
         <div className="terminal-button maximize-button"></div>
-        <div className="ml-auto text-xs text-gray-400">engine-arcade-terminal</div>
+        <div className="ml-auto text-xs text-gray-400">pc-builder-assistant</div>
       </div>
       <div 
         ref={terminalRef}

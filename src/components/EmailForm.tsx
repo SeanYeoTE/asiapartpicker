@@ -27,7 +27,7 @@ const EmailForm = () => {
     setTimeout(() => {
       toast({
         title: "Success!",
-        description: "You've been added to the waitlist.",
+        description: "You've been added to the waitlist for PC Builder Pro.",
       });
       setEmail('');
       setIsSubmitting(false);
@@ -37,7 +37,7 @@ const EmailForm = () => {
 
   return (
     <div className="w-full max-w-md mx-auto mt-8 opacity-0 animate-fade-in delay-300">
-      <h2 className="text-xl md:text-2xl font-semibold mb-4 text-center text-white">Get Early Access</h2>
+      <h2 className="text-xl md:text-2xl font-semibold mb-4 text-center text-white">Start Building Today</h2>
       
       <form onSubmit={handleSubmit} className="flex flex-col space-y-2">
         <input
@@ -54,7 +54,7 @@ const EmailForm = () => {
           className="flex items-center justify-center py-3 px-4 bg-arcade-purple hover:bg-opacity-90 text-white rounded-md transition-all duration-300 disabled:opacity-70"
           disabled={isSubmitting}
         >
-          <span>Join the Waitlist</span>
+          <span>Get PC Building Help</span>
           <ArrowRight className="ml-2 h-4 w-4" />
         </button>
       </form>
