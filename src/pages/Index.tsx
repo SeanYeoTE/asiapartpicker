@@ -19,7 +19,7 @@ const Index = () => {
   }, []);
 
   return (
-    <div className="min-h-screen flex flex-col overflow-hidden bg-background">
+    <div className="min-h-screen flex flex-col overflow-hidden bg-arcade-dark">
       <div className="flex-1 container mx-auto px-4 py-8 max-w-6xl">
         <Header />
         
@@ -27,7 +27,7 @@ const Index = () => {
           <h2 className="text-4xl md:text-5xl lg:text-6xl font-bold mb-6">
             <span className="gradient-text">Build Your Dream PC, Stress-Free</span>
           </h2>
-          <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
+          <p className="text-lg text-gray-300 max-w-2xl mx-auto">
             Our smart assistant recommends parts based on your budget, preferences, and future plans.
           </p>
         </div>
@@ -60,7 +60,7 @@ const Index = () => {
         </div>
       </div>
       
-      <footer className="py-6 border-t border-border text-center text-sm text-muted-foreground">
+      <footer className="py-6 border-t border-gray-800 text-center text-sm text-gray-500">
         <p>© 2025 PC Builder Assistant. All rights reserved.</p>
       </footer>
     </div>

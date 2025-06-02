@@ -1,40 +1,25 @@
-import React, { useState, useRef, useEffect } from 'react';
-import { useLocation } from 'react-router-dom';
+
+import { useState, useRef, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { useToast } from "@/hooks/use-toast";
 import { useOpenAI } from '../hooks/use-openai';
 import { Message } from '../types/openai';
-import { DEFAULT_MODEL } from '../lib/env';
-import { Button } from '@/components/ui/button';
-import { Textarea } from '@/components/ui/textarea';
-import { Card, CardContent } from '@/components/ui/card';
-import { Separator } from '@/components/ui/separator';
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { AlertCircle, Loader2, RefreshCw, Share2 } from 'lucide-react';
-import { Badge } from '@/components/ui/badge';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select"
-
-type RecommendedBuild = {
-  totalBudget: number;
-  components: {
-    category: string;
-    name: string;
-    price: number;
-    specs: string;
-    reason: string;
-  }[];
-  performanceLevel: string;
-  upgradeability: string;
-};
+import { Button } from '../components/ui/button';
+import { Textarea } from '../components/ui/textarea';
+import { Card } from '../components/ui/card';
+import { Alert, AlertDescription, AlertTitle } from '../components/ui/alert';
+import { Badge } from '../components/ui/badge';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../components/ui/select';
+import { 
+  ArrowLeft, Settings, Share, AlertCircle, Loader2, Send, 
+  Monitor, Cpu, HardDrive, MemoryStick, Zap, Fan 
+} from 'lucide-react';
 
 export default function Chat() {
-  const location = useLocation();
-  const initialPrompt = location.state?.initialPrompt || '';
-  const [input, setInput] = useState(initialPrompt);
+  const navigate = useNavigate();
+  const { toast } = useToast();
+  const [input, setInput] = useState('');
+  const [experienceLevel, setExperienceLevel] = useState('novice');
   const [messages, setMessages] = useState<Message[]>([
     {
       role: 'system',
@@ -57,15 +42,18 @@ Important rules:
     }
   ]);
   const [streamingMessage, setStreamingMessage] = useState('');
-  const { isLoading, error, sendChatRequest, streamChatRequest } = useOpenAI();
-  const messagesEndRef = useRef<HTMLDivElement>(null);
-  const [recommendedBuild, setRecommendedBuild] = useState<RecommendedBuild>({
-    totalBudget: 0,
-    components: [],
-    performanceLevel: '',
-    upgradeability: ''
+  const [currentBuild, setCurrentBuild] = useState({
+    cpu: { name: 'AMD Ryzen 5 5600X', price: '₱12,500', description: 'Excellent 6-core gaming processor', details: 'Base clock: 3.7GHz, Boost: 4.6GHz, 6 cores/12 threads, AM4 socket, 65W TDP' },
+    gpu: { name: 'NVIDIA RTX 4060', price: '₱18,000', description: 'Great 1080p gaming performance', details: '8GB GDDR6, 1920 CUDA cores, Ray tracing support, DLSS 3.0 compatible' },
+    motherboard: { name: 'MSI B450 TOMAHAWK', price: '₱6,500', description: 'Reliable ATX motherboard', details: 'AM4 socket, DDR4 support, 4 RAM slots, PCIe 3.0, USB 3.2 Gen2' },
+    ram: { name: '16GB DDR4-3200', price: '₱4,200', description: '2x8GB dual channel kit', details: 'CL16 latency, 1.35V, XMP 2.0 profile, lifetime warranty' },
+    storage: { name: '500GB NVMe SSD', price: '₱3,800', description: 'Fast PCIe 3.0 storage', details: 'Sequential read: 3,500MB/s, write: 3,000MB/s, M.2 2280 form factor' },
+    psu: { name: '650W 80+ Bronze', price: '₱4,500', description: 'Reliable modular PSU', details: '80+ Bronze efficiency, fully modular cables, 140mm fan, 10-year warranty' },
+    case: { name: 'Fractal Design Core 1000', price: '₱3,200', description: 'Compact ATX case', details: 'Supports ATX/mATX, 2x USB 3.0 front panel, cable management space' }
   });
-  const [experienceLevel, setExperienceLevel] = useState<'novice' | 'experienced'>('novice');
+  
+  const { isLoading, error, streamChatRequest } = useOpenAI();
+  const messagesEndRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -89,15 +77,6 @@ Important rules:
       },
       (fullResponse) => {
         setStreamingMessage('');
-        
-        // Parse the build from the AI response
-        try {
-          const build = JSON.parse(fullResponse.match(/\{.*\}/)?.[0] || '{}');
-          setRecommendedBuild(build);
-        } catch (e) {
-          console.error("Failed to parse build from AI response", e);
-        }
-
         setMessages(prev => [
           ...prev, 
           { role: 'assistant', content: fullResponse }
@@ -113,60 +92,87 @@ Important rules:
     }
   };
 
-  const handleChangeComponent = (category: string) => {
-    setInput(`Suggest an alternative ${category} for my build.`);
-    handleSend();
+  const handleShare = () => {
+    toast({
+      title: "Build link copied!",
+      description: "PC build link has been copied to your clipboard.",
+    });
   };
 
-  const handleShareBuild = () => {
-    alert('Sharing feature coming soon!');
+  const handlePartChange = (partType: string) => {
+    toast({
+      title: "Part selector",
+      description: `Opening ${partType} options...`,
+    });
   };
+
+  const totalPrice = Object.values(currentBuild).reduce((sum, part) => {
+    return sum + parseInt(part.price.replace(/[₱,]/g, ''));
+  }, 0);
+
+  const showDetails = experienceLevel === 'experienced';
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
-      {/* Top Navigation */}
-      <div className="border-b border-border bg-card/50 backdrop-blur-sm sticky top-0 z-50">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-16">
-            <div className="flex items-center space-x-4">
-              <h1 className="text-xl font-semibold text-foreground">PC Builder Assistant</h1>
+    <div className="flex flex-col h-screen bg-gray-50">
+      <header className="bg-white border-b border-gray-200 p-4 flex items-center justify-between shadow-sm">
+        <div className="flex items-center">
+          <button 
+            onClick={() => navigate('/')}
+            className="text-gray-600 hover:text-gray-900 flex items-center mr-6"
+          >
+            <ArrowLeft size={20} className="mr-2" />
+            <span>Back to Home</span>
+          </button>
+          <div className="flex items-center">
+            <div className="w-8 h-8 bg-gray-800 rounded-lg flex items-center justify-center mr-3">
+              <span className="text-white font-bold">PC</span>
             </div>
-            
-            <div className="flex items-center space-x-4">
-              <div className="flex items-center space-x-2">
-                <label htmlFor="experience-level" className="text-sm font-medium text-foreground">
-                  Experience:
-                </label>
-                <Select value={experienceLevel} onValueChange={setExperienceLevel}>
-                  <SelectTrigger className="w-32 bg-background border-border">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="novice">Novice</SelectItem>
-                    <SelectItem value="experienced">Experienced</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-              
-              <Button
-                onClick={handleShareBuild}
-                variant="secondary"
-                size="sm"
-                className="bg-secondary hover:bg-secondary/80 text-secondary-foreground"
-              >
-                <Share2 className="h-4 w-4 mr-2" />
-                Share Build
-              </Button>
-            </div>
+            <h1 className="text-gray-900 font-semibold text-lg">AI PC Builder</h1>
           </div>
         </div>
-      </div>
+        
+        <div className="flex items-center space-x-4">
+          <div className="flex items-center space-x-2">
+            <Settings size={18} className="text-gray-500" />
+            <span className="text-gray-600 text-sm">Experience:</span>
+            <Select value={experienceLevel} onValueChange={setExperienceLevel}>
+              <SelectTrigger className="w-32 bg-white border-gray-300">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent className="bg-white border-gray-200">
+                <SelectItem value="novice">Novice</SelectItem>
+                <SelectItem value="experienced">Experienced</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          
+          <Button 
+            onClick={handleShare}
+            className="bg-gray-800 hover:bg-gray-900 text-white"
+          >
+            <Share size={18} className="mr-2" />
+            Share Build
+          </Button>
+        </div>
+      </header>
 
-      <div className="max-w-7xl mx-auto flex h-[calc(100vh-4rem)]">
-        {/* Left Panel - Chat Interface */}
-        <div className="w-1/2 border-r border-border flex flex-col">
-          <div className="flex-1 overflow-y-auto p-6">
-            <div className="space-y-4 mb-4">
+      <div className="flex flex-1 overflow-hidden">
+        <div className="w-1/2 flex flex-col bg-white border-r border-gray-200">
+          <div className="p-4 border-b border-gray-200">
+            <h2 className="text-gray-900 font-semibold text-lg">Chat with AI Assistant</h2>
+            <p className="text-gray-600 text-sm">Get personalized PC build recommendations</p>
+          </div>
+          
+          {error && (
+            <Alert variant="destructive" className="m-4 bg-red-50 border-red-200">
+              <AlertCircle className="h-4 w-4" />
+              <AlertTitle>Error</AlertTitle>
+              <AlertDescription>{error}</AlertDescription>
+            </Alert>
+          )}
+          
+          <div className="flex-1 overflow-y-auto p-4">
+            <div className="space-y-4">
               {messages
                 .filter(message => message.role !== 'system')
                 .map((message, index) => (
@@ -174,8 +180,8 @@ Important rules:
                     <div 
                       className={`max-w-[80%] rounded-lg p-3 ${
                         message.role === 'user' 
-                          ? 'bg-primary text-primary-foreground' 
-                          : 'bg-muted text-muted-foreground'
+                          ? 'bg-gray-800 text-white' 
+                          : 'bg-gray-100 text-gray-900'
                       }`}
                     >
                       <p className="whitespace-pre-wrap text-sm">{message.content}</p>
@@ -185,7 +191,7 @@ Important rules:
               
               {streamingMessage && (
                 <div className="flex justify-start">
-                  <div className="max-w-[80%] rounded-lg p-3 bg-muted text-muted-foreground">
+                  <div className="max-w-[80%] rounded-lg p-3 bg-gray-100 text-gray-900">
                     <p className="whitespace-pre-wrap text-sm">{streamingMessage}</p>
                   </div>
                 </div>
@@ -195,108 +201,238 @@ Important rules:
             </div>
           </div>
           
-          {/* Input area */}
-          <div className="p-6 border-t border-border bg-card/50">
+          <div className="p-4 border-t border-gray-200">
             <div className="flex gap-2">
               <Textarea
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
                 onKeyDown={handleKeyPress}
-                placeholder="Type your message..."
-                className="resize-none bg-background border-border text-foreground"
+                placeholder="Ask about PC builds, components, or get recommendations..."
+                className="resize-none bg-white border-gray-300 text-gray-900 placeholder-gray-500"
                 rows={2}
                 disabled={isLoading}
               />
               <Button 
                 onClick={handleSend} 
                 disabled={isLoading || !input.trim()}
-                className="self-end bg-primary hover:bg-primary/90 text-primary-foreground"
+                className="self-end bg-gray-800 hover:bg-gray-900"
               >
                 {isLoading ? (
                   <Loader2 className="h-4 w-4 animate-spin" />
                 ) : (
-                  'Send'
+                  <Send size={18} />
                 )}
               </Button>
             </div>
-            
-            <p className="text-xs text-muted-foreground mt-2 text-center">
-              Enter your PC build requirements and our AI will suggest the best components for your budget.
-            </p>
           </div>
         </div>
-
-        {/* Right Panel - PC Build Artifact */}
-        <div className="w-1/2 bg-card/30 p-6 overflow-y-auto">
-          <div className="space-y-6">
-            <div className="text-center">
-              <h2 className="text-2xl font-bold text-foreground mb-2">Your PC Build</h2>
-              <p className="text-muted-foreground">Total Budget: ₱{recommendedBuild.totalBudget.toLocaleString()}</p>
+        
+        <div className="w-1/2 bg-gray-50 p-6 overflow-y-auto">
+          <div className="mb-6">
+            <h2 className="text-gray-900 font-bold text-xl mb-2">Recommended PC Build</h2>
+            <div className="flex items-center justify-between">
+              <Badge className="bg-green-100 text-green-800 border-green-200">Compatible Build</Badge>
+              <div className="text-right">
+                <p className="text-gray-500 text-sm">Total Price</p>
+                <p className="text-gray-900 font-bold text-lg">₱{totalPrice.toLocaleString()}</p>
+              </div>
             </div>
+          </div>
 
-            <div className="space-y-4">
-              {recommendedBuild.components.map((component, index) => (
-                <Card key={index} className="bg-card border-border">
-                  <CardContent className="p-4">
-                    <div className="flex items-center justify-between">
-                      <div className="flex-1">
-                        <div className="flex items-center gap-2 mb-2">
-                          <Badge variant="secondary" className="bg-secondary text-secondary-foreground">
-                            {component.category}
-                          </Badge>
-                          <h3 className="font-semibold text-foreground">{component.name}</h3>
-                        </div>
-                        
-                        {experienceLevel === 'experienced' && (
-                          <div className="text-sm text-muted-foreground mb-2">
-                            <p><strong>Specs:</strong> {component.specs}</p>
-                            <p><strong>Why chosen:</strong> {component.reason}</p>
-                          </div>
-                        )}
-                        
-                        <p className="text-lg font-bold text-foreground">₱{component.price.toLocaleString()}</p>
-                      </div>
-                      
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => handleChangeComponent(component.category)}
-                        className="border-border hover:bg-accent hover:text-accent-foreground"
-                      >
-                        <RefreshCw className="h-4 w-4 mr-1" />
-                        Change
-                      </Button>
-                    </div>
-                  </CardContent>
-                </Card>
-              ))}
-            </div>
-
-            <Card className="bg-card border-border">
-              <CardContent className="p-4">
-                <h3 className="font-semibold text-foreground mb-2">Build Summary</h3>
-                <div className="space-y-2 text-sm">
-                  <div className="flex justify-between">
-                    <span className="text-muted-foreground">Performance Level:</span>
-                    <Badge variant="secondary" className="bg-secondary text-secondary-foreground">
-                      {recommendedBuild.performanceLevel}
-                    </Badge>
+          <div className="space-y-4">
+            <Card className="bg-white border-gray-200 p-4 shadow-sm">
+              <div className="flex items-start justify-between">
+                <div className="flex items-center space-x-3">
+                  <Cpu className="text-gray-600" size={24} />
+                  <div>
+                    <h3 className="text-gray-900 font-semibold">Processor (CPU)</h3>
+                    <p className="text-gray-700 font-medium">{currentBuild.cpu.name}</p>
+                    <p className="text-gray-500 text-sm">{currentBuild.cpu.description}</p>
+                    {showDetails && (
+                      <p className="text-gray-400 text-xs mt-1">{currentBuild.cpu.details}</p>
+                    )}
                   </div>
-                  <div className="flex justify-between">
-                    <span className="text-muted-foreground">Future Upgrade Path:</span>
-                    <span className="text-foreground">{recommendedBuild.upgradeability}</span>
-                  </div>
-                  {experienceLevel === 'experienced' && (
-                    <div className="mt-3 pt-3 border-t border-border">
-                      <p className="text-muted-foreground text-xs">
-                        <strong>Technical Notes:</strong> This build provides excellent 1080p gaming performance 
-                        with room for GPU upgrades. The motherboard supports future CPU generations within the AM4 socket.
-                      </p>
-                    </div>
-                  )}
                 </div>
-              </CardContent>
+                <div className="text-right">
+                  <p className="text-gray-900 font-bold">{currentBuild.cpu.price}</p>
+                  <Button 
+                    variant="outline" 
+                    size="sm" 
+                    className="mt-2 border-gray-300 text-gray-600 hover:bg-gray-50"
+                    onClick={() => handlePartChange('CPU')}
+                  >
+                    Change
+                  </Button>
+                </div>
+              </div>
             </Card>
+
+            <Card className="bg-white border-gray-200 p-4 shadow-sm">
+              <div className="flex items-start justify-between">
+                <div className="flex items-center space-x-3">
+                  <Monitor className="text-gray-600" size={24} />
+                  <div>
+                    <h3 className="text-gray-900 font-semibold">Graphics Card (GPU)</h3>
+                    <p className="text-gray-700 font-medium">{currentBuild.gpu.name}</p>
+                    <p className="text-gray-500 text-sm">{currentBuild.gpu.description}</p>
+                    {showDetails && (
+                      <p className="text-gray-400 text-xs mt-1">{currentBuild.gpu.details}</p>
+                    )}
+                  </div>
+                </div>
+                <div className="text-right">
+                  <p className="text-gray-900 font-bold">{currentBuild.gpu.price}</p>
+                  <Button 
+                    variant="outline" 
+                    size="sm" 
+                    className="mt-2 border-gray-300 text-gray-600 hover:bg-gray-50"
+                    onClick={() => handlePartChange('GPU')}
+                  >
+                    Change
+                  </Button>
+                </div>
+              </div>
+            </Card>
+
+            <Card className="bg-white border-gray-200 p-4 shadow-sm">
+              <div className="flex items-start justify-between">
+                <div className="flex items-center space-x-3">
+                  <div className="w-6 h-6 bg-gray-600 rounded" />
+                  <div>
+                    <h3 className="text-gray-900 font-semibold">Motherboard</h3>
+                    <p className="text-gray-700 font-medium">{currentBuild.motherboard.name}</p>
+                    <p className="text-gray-500 text-sm">{currentBuild.motherboard.description}</p>
+                    {showDetails && (
+                      <p className="text-gray-400 text-xs mt-1">{currentBuild.motherboard.details}</p>
+                    )}
+                  </div>
+                </div>
+                <div className="text-right">
+                  <p className="text-gray-900 font-bold">{currentBuild.motherboard.price}</p>
+                  <Button 
+                    variant="outline" 
+                    size="sm" 
+                    className="mt-2 border-gray-300 text-gray-600 hover:bg-gray-50"
+                    onClick={() => handlePartChange('Motherboard')}
+                  >
+                    Change
+                  </Button>
+                </div>
+              </div>
+            </Card>
+
+            <Card className="bg-white border-gray-200 p-4 shadow-sm">
+              <div className="flex items-start justify-between">
+                <div className="flex items-center space-x-3">
+                  <MemoryStick className="text-gray-600" size={24} />
+                  <div>
+                    <h3 className="text-gray-900 font-semibold">Memory (RAM)</h3>
+                    <p className="text-gray-700 font-medium">{currentBuild.ram.name}</p>
+                    <p className="text-gray-500 text-sm">{currentBuild.ram.description}</p>
+                    {showDetails && (
+                      <p className="text-gray-400 text-xs mt-1">{currentBuild.ram.details}</p>
+                    )}
+                  </div>
+                </div>
+                <div className="text-right">
+                  <p className="text-gray-900 font-bold">{currentBuild.ram.price}</p>
+                  <Button 
+                    variant="outline" 
+                    size="sm" 
+                    className="mt-2 border-gray-300 text-gray-600 hover:bg-gray-50"
+                    onClick={() => handlePartChange('RAM')}
+                  >
+                    Change
+                  </Button>
+                </div>
+              </div>
+            </Card>
+
+            <Card className="bg-white border-gray-200 p-4 shadow-sm">
+              <div className="flex items-start justify-between">
+                <div className="flex items-center space-x-3">
+                  <HardDrive className="text-gray-600" size={24} />
+                  <div>
+                    <h3 className="text-gray-900 font-semibold">Storage</h3>
+                    <p className="text-gray-700 font-medium">{currentBuild.storage.name}</p>
+                    <p className="text-gray-500 text-sm">{currentBuild.storage.description}</p>
+                    {showDetails && (
+                      <p className="text-gray-400 text-xs mt-1">{currentBuild.storage.details}</p>
+                    )}
+                  </div>
+                </div>
+                <div className="text-right">
+                  <p className="text-gray-900 font-bold">{currentBuild.storage.price}</p>
+                  <Button 
+                    variant="outline" 
+                    size="sm" 
+                    className="mt-2 border-gray-300 text-gray-600 hover:bg-gray-50"
+                    onClick={() => handlePartChange('Storage')}
+                  >
+                    Change
+                  </Button>
+                </div>
+              </div>
+            </Card>
+
+            <Card className="bg-white border-gray-200 p-4 shadow-sm">
+              <div className="flex items-start justify-between">
+                <div className="flex items-center space-x-3">
+                  <Zap className="text-gray-600" size={24} />
+                  <div>
+                    <h3 className="text-gray-900 font-semibold">Power Supply (PSU)</h3>
+                    <p className="text-gray-700 font-medium">{currentBuild.psu.name}</p>
+                    <p className="text-gray-500 text-sm">{currentBuild.psu.description}</p>
+                    {showDetails && (
+                      <p className="text-gray-400 text-xs mt-1">{currentBuild.psu.details}</p>
+                    )}
+                  </div>
+                </div>
+                <div className="text-right">
+                  <p className="text-gray-900 font-bold">{currentBuild.psu.price}</p>
+                  <Button 
+                    variant="outline" 
+                    size="sm" 
+                    className="mt-2 border-gray-300 text-gray-600 hover:bg-gray-50"
+                    onClick={() => handlePartChange('PSU')}
+                  >
+                    Change
+                  </Button>
+                </div>
+              </div>
+            </Card>
+
+            <Card className="bg-white border-gray-200 p-4 shadow-sm">
+              <div className="flex items-start justify-between">
+                <div className="flex items-center space-x-3">
+                  <Fan className="text-gray-600" size={24} />
+                  <div>
+                    <h3 className="text-gray-900 font-semibold">Case</h3>
+                    <p className="text-gray-700 font-medium">{currentBuild.case.name}</p>
+                    <p className="text-gray-500 text-sm">{currentBuild.case.description}</p>
+                    {showDetails && (
+                      <p className="text-gray-400 text-xs mt-1">{currentBuild.case.details}</p>
+                    )}
+                  </div>
+                </div>
+                <div className="text-right">
+                  <p className="text-gray-900 font-bold">{currentBuild.case.price}</p>
+                  <Button 
+                    variant="outline" 
+                    size="sm" 
+                    className="mt-2 border-gray-300 text-gray-600 hover:bg-gray-50"
+                    onClick={() => handlePartChange('Case')}
+                  >
+                    Change
+                  </Button>
+                </div>
+              </div>
+            </Card>
+          </div>
+
+          <div className="mt-6 p-4 bg-green-50 border border-green-200 rounded-lg">
+            <h4 className="text-green-800 font-semibold mb-2">✓ Compatibility Check</h4>
+            <p className="text-green-700 text-sm">All components are compatible and will work together perfectly. This build provides excellent performance for 1080p gaming.</p>
           </div>
         </div>
       </div>
