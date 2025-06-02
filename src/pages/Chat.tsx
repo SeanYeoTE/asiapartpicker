@@ -1,4 +1,3 @@
-
 import { useState, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useToast } from "@/hooks/use-toast";
@@ -55,21 +54,17 @@ Important rules:
   const { isLoading, error, streamChatRequest } = useOpenAI();
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
-  // Scroll to bottom when messages change
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages, streamingMessage]);
 
-  // Handle sending a message
   const handleSend = async () => {
     if (!input.trim() || isLoading) return;
 
-    // Add user message to chat
     const userMessage: Message = { role: 'user', content: input };
     setMessages(prev => [...prev, userMessage]);
     setInput('');
 
-    // Stream AI response
     setStreamingMessage('');
     const allMessages = [...messages, userMessage];
     
@@ -89,7 +84,6 @@ Important rules:
     );
   };
 
-  // Handle key press (Enter to send)
   const handleKeyPress = (e: React.KeyboardEvent) => {
     if (e.key === 'Enter' && !e.shiftKey) {
       e.preventDefault();
@@ -117,7 +111,6 @@ Important rules:
 
   return (
     <div className="flex flex-col h-screen bg-gradient-to-br from-gray-900 via-blue-900 to-purple-900">
-      {/* Header Bar */}
       <header className="bg-black/50 backdrop-blur-sm border-b border-gray-700 p-4 flex items-center justify-between">
         <div className="flex items-center">
           <button 
@@ -160,16 +153,13 @@ Important rules:
         </div>
       </header>
 
-      {/* Main Content */}
       <div className="flex flex-1 overflow-hidden">
-        {/* Left Panel - Chat Interface */}
         <div className="w-1/2 flex flex-col bg-black/20 backdrop-blur-sm border-r border-gray-700">
           <div className="p-4 border-b border-gray-700">
             <h2 className="text-white font-semibold text-lg">Chat with AI Assistant</h2>
             <p className="text-gray-400 text-sm">Get personalized PC build recommendations</p>
           </div>
           
-          {/* Error message */}
           {error && (
             <Alert variant="destructive" className="m-4 bg-red-900/20 border-red-800">
               <AlertCircle className="h-4 w-4" />
@@ -178,7 +168,6 @@ Important rules:
             </Alert>
           )}
           
-          {/* Messages container */}
           <div className="flex-1 overflow-y-auto p-4">
             <div className="space-y-4">
               {messages
@@ -197,7 +186,6 @@ Important rules:
                   </div>
                 ))}
               
-              {/* Streaming message */}
               {streamingMessage && (
                 <div className="flex justify-start">
                   <div className="max-w-[80%] rounded-lg p-3 bg-gray-800 text-gray-100">
@@ -210,7 +198,6 @@ Important rules:
             </div>
           </div>
           
-          {/* Input area */}
           <div className="p-4 border-t border-gray-700">
             <div className="flex gap-2">
               <Textarea
@@ -237,7 +224,6 @@ Important rules:
           </div>
         </div>
         
-        {/* Right Panel - Build Display */}
         <div className="w-1/2 bg-black/10 backdrop-blur-sm p-6 overflow-y-auto">
           <div className="mb-6">
             <h2 className="text-white font-bold text-xl mb-2">Recommended PC Build</h2>
@@ -251,7 +237,6 @@ Important rules:
           </div>
 
           <div className="space-y-4">
-            {/* CPU */}
             <Card className="bg-gray-800/50 border-gray-600 p-4">
               <div className="flex items-start justify-between">
                 <div className="flex items-center space-x-3">
@@ -276,7 +261,6 @@ Important rules:
               </div>
             </Card>
 
-            {/* GPU */}
             <Card className="bg-gray-800/50 border-gray-600 p-4">
               <div className="flex items-start justify-between">
                 <div className="flex items-center space-x-3">
@@ -301,7 +285,6 @@ Important rules:
               </div>
             </Card>
 
-            {/* Motherboard */}
             <Card className="bg-gray-800/50 border-gray-600 p-4">
               <div className="flex items-start justify-between">
                 <div className="flex items-center space-x-3">
@@ -326,7 +309,6 @@ Important rules:
               </div>
             </Card>
 
-            {/* RAM */}
             <Card className="bg-gray-800/50 border-gray-600 p-4">
               <div className="flex items-start justify-between">
                 <div className="flex items-center space-x-3">
@@ -351,7 +333,6 @@ Important rules:
               </div>
             </Card>
 
-            {/* Storage */}
             <Card className="bg-gray-800/50 border-gray-600 p-4">
               <div className="flex items-start justify-between">
                 <div className="flex items-center space-x-3">
@@ -376,7 +357,6 @@ Important rules:
               </div>
             </Card>
 
-            {/* PSU */}
             <Card className="bg-gray-800/50 border-gray-600 p-4">
               <div className="flex items-start justify-between">
                 <div className="flex items-center space-x-3">
@@ -401,7 +381,6 @@ Important rules:
               </div>
             </Card>
 
-            {/* Case */}
             <Card className="bg-gray-800/50 border-gray-600 p-4">
               <div className="flex items-start justify-between">
                 <div className="flex items-center space-x-3">
