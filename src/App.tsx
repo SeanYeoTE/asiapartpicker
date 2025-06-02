@@ -9,6 +9,7 @@ import Index from "./pages/Index";
 import CreateGame from "./pages/CreateGame";
 import GameWorkspace from "./pages/GameWorkspace";
 import Chat from "./pages/Chat";
+import PartSelector from "./pages/PartSelector";
 import { ChatDemo } from "./pages/ChatDemo";
 import NotFound from "./pages/NotFound";
 
@@ -34,6 +35,7 @@ const App = () => {
             <Route path="/create-game" element={<CreateGame />} />
             <Route path="/workspace" element={<GameWorkspace />} />
             <Route path="/chat" element={<Chat />} />
+            <Route path="/part-selector" element={<PartSelector />} />
             <Route path="/chat-demo" element={<ChatDemo />} />
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
