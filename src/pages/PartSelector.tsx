@@ -7,7 +7,7 @@ import { Badge } from '../components/ui/badge';
 import { Input } from '../components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../components/ui/select';
 import { 
-  ArrowLeft, Search, Filter, SortAsc, SortDesc, Star, StarIcon 
+  ArrowLeft, Search, Filter, SortAsc, SortDesc, Star 
 } from 'lucide-react';
 import {
   Table,
@@ -17,6 +17,8 @@ import {
   TableHeader,
   TableRow,
 } from '../components/ui/table';
+import Header from '@/components/Header';
+import { useCurrency } from '@/contexts/CurrencyContext';
 
 interface PCPart {
   id: string;
@@ -27,7 +29,7 @@ interface PCPart {
   };
   rating: number;
   reviewCount: number;
-  price: string;
+  price: number;
   inStock: boolean;
 }
 
@@ -46,7 +48,7 @@ const mockParts: { [key: string]: PCPart[] } = {
       },
       rating: 4.8,
       reviewCount: 1247,
-      price: '₱12,500',
+      price: 299,
       inStock: true
     },
     {
@@ -62,7 +64,7 @@ const mockParts: { [key: string]: PCPart[] } = {
       },
       rating: 4.7,
       reviewCount: 892,
-      price: '₱11,800',
+      price: 279,
       inStock: true
     },
     {
@@ -78,7 +80,7 @@ const mockParts: { [key: string]: PCPart[] } = {
       },
       rating: 4.9,
       reviewCount: 654,
-      price: '₱16,200',
+      price: 389,
       inStock: false
     }
   ],
@@ -95,7 +97,7 @@ const mockParts: { [key: string]: PCPart[] } = {
       },
       rating: 4.6,
       reviewCount: 2156,
-      price: '₱18,000',
+      price: 429,
       inStock: true
     },
     {
@@ -110,7 +112,7 @@ const mockParts: { [key: string]: PCPart[] } = {
       },
       rating: 4.4,
       reviewCount: 1832,
-      price: '₱15,500',
+      price: 369,
       inStock: true
     }
   ],
@@ -127,7 +129,7 @@ const mockParts: { [key: string]: PCPart[] } = {
       },
       rating: 4.5,
       reviewCount: 743,
-      price: '₱6,500',
+      price: 155,
       inStock: true
     }
   ]
@@ -137,6 +139,7 @@ export default function PartSelector() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const partType = searchParams.get('type') || 'cpu';
+  const { currency, setCurrency, formatPrice } = useCurrency();
   
   const [searchTerm, setSearchTerm] = useState('');
   const [sortBy, setSortBy] = useState('name');
@@ -157,8 +160,8 @@ export default function PartSelector() {
       let bValue: any = b[sortBy as keyof PCPart];
       
       if (sortBy === 'price') {
-        aValue = parseInt(a.price.replace(/[₱,]/g, ''));
-        bValue = parseInt(b.price.replace(/[₱,]/g, ''));
+        aValue = a.price;
+        bValue = b.price;
       }
       
       if (sortOrder === 'desc') {
@@ -191,194 +194,196 @@ export default function PartSelector() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-900 text-white">
-      <header className="bg-gray-800 border-b border-gray-700 p-4">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center">
-            <button 
-              onClick={() => navigate('/chat')}
-              className="text-gray-300 hover:text-white flex items-center mr-6"
+    <div className="min-h-screen bg-gradient-to-br from-blue-900 via-purple-900 to-pink-900 text-white">
+      <Header currency={currency} onCurrencyChange={setCurrency} />
+
+      <div className="container mx-auto px-4 py-8">
+        <div className="bg-gray-900/50 backdrop-blur-sm rounded-2xl p-6 border border-gray-700/50">
+          <div className="flex items-center justify-between mb-6">
+            <div className="flex items-center">
+              <button 
+                onClick={() => navigate('/chat')}
+                className="text-gray-300 hover:text-white flex items-center mr-6 transition-colors"
+              >
+                <ArrowLeft size={20} className="mr-2" />
+                <span>Back to Build</span>
+              </button>
+              <h1 className="text-white font-semibold text-2xl">
+                {partType.toUpperCase()} Selector
+              </h1>
+            </div>
+            
+            <div className="text-gray-300">
+              {filteredAndSortedParts.length} Compatible Products
+            </div>
+          </div>
+
+          {/* Search and Filter Controls */}
+          <div className="flex flex-wrap gap-4 mb-6">
+            <div className="relative flex-1 min-w-80">
+              <Search className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
+              <Input
+                placeholder={`Search ${partType}s...`}
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                className="pl-10 bg-gray-800/50 border-gray-600 text-white placeholder-gray-400 backdrop-blur-sm"
+              />
+            </div>
+            
+            <Select value={sortBy} onValueChange={setSortBy}>
+              <SelectTrigger className="w-48 bg-gray-800/50 border-gray-600 text-white backdrop-blur-sm">
+                <SelectValue placeholder="Sort by" />
+              </SelectTrigger>
+              <SelectContent className="bg-gray-800 border-gray-600 backdrop-blur-sm">
+                <SelectItem value="name">Name</SelectItem>
+                <SelectItem value="price">Price</SelectItem>
+                <SelectItem value="rating">Rating</SelectItem>
+              </SelectContent>
+            </Select>
+            
+            <Button
+              variant="outline"
+              onClick={() => setSortOrder(prev => prev === 'asc' ? 'desc' : 'asc')}
+              className="bg-gray-800/50 border-gray-600 text-white hover:bg-gray-700/50 backdrop-blur-sm"
             >
-              <ArrowLeft size={20} className="mr-2" />
-              <span>Back to Build</span>
-            </button>
-            <h1 className="text-white font-semibold text-xl">
-              {partType.toUpperCase()} Selector
-            </h1>
+              {sortOrder === 'asc' ? <SortAsc size={16} /> : <SortDesc size={16} />}
+            </Button>
+            
+            <Button
+              variant={filterInStock ? "default" : "outline"}
+              onClick={() => setFilterInStock(!filterInStock)}
+              className={filterInStock 
+                ? "bg-blue-600 hover:bg-blue-700" 
+                : "bg-gray-800/50 border-gray-600 text-white hover:bg-gray-700/50 backdrop-blur-sm"
+              }
+            >
+              <Filter size={16} className="mr-2" />
+              In Stock Only
+            </Button>
           </div>
-          
-          <div className="text-gray-300">
-            {filteredAndSortedParts.length} Compatible Products
+
+          {/* Action Buttons */}
+          <div className="flex gap-2 mb-6">
+            <Button
+              variant="outline"
+              onClick={() => setSelectedParts(filteredAndSortedParts.map(p => p.id))}
+              className="bg-gray-800/50 border-gray-600 text-white hover:bg-gray-700/50 backdrop-blur-sm"
+            >
+              Select All
+            </Button>
+            <Button
+              variant="outline"
+              onClick={() => setSelectedParts([])}
+              className="bg-gray-800/50 border-gray-600 text-white hover:bg-gray-700/50 backdrop-blur-sm"
+            >
+              Select None
+            </Button>
+            <Button
+              disabled={selectedParts.length === 0}
+              onClick={handleAddToConfig}
+              className="bg-blue-600 hover:bg-blue-700 disabled:opacity-50"
+            >
+              Add Selected to Build
+            </Button>
           </div>
-        </div>
-      </header>
 
-      <div className="p-6">
-        {/* Search and Filter Controls */}
-        <div className="flex flex-wrap gap-4 mb-6">
-          <div className="relative flex-1 min-w-80">
-            <Search className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
-            <Input
-              placeholder={`Search ${partType}s...`}
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              className="pl-10 bg-gray-800 border-gray-700 text-white placeholder-gray-400"
-            />
-          </div>
-          
-          <Select value={sortBy} onValueChange={setSortBy}>
-            <SelectTrigger className="w-48 bg-gray-800 border-gray-700 text-white">
-              <SelectValue placeholder="Sort by" />
-            </SelectTrigger>
-            <SelectContent className="bg-gray-800 border-gray-700">
-              <SelectItem value="name">Name</SelectItem>
-              <SelectItem value="price">Price</SelectItem>
-              <SelectItem value="rating">Rating</SelectItem>
-            </SelectContent>
-          </Select>
-          
-          <Button
-            variant="outline"
-            onClick={() => setSortOrder(prev => prev === 'asc' ? 'desc' : 'asc')}
-            className="bg-gray-800 border-gray-700 text-white hover:bg-gray-700"
-          >
-            {sortOrder === 'asc' ? <SortAsc size={16} /> : <SortDesc size={16} />}
-          </Button>
-          
-          <Button
-            variant={filterInStock ? "default" : "outline"}
-            onClick={() => setFilterInStock(!filterInStock)}
-            className={filterInStock 
-              ? "bg-blue-600 hover:bg-blue-700" 
-              : "bg-gray-800 border-gray-700 text-white hover:bg-gray-700"
-            }
-          >
-            <Filter size={16} className="mr-2" />
-            In Stock Only
-          </Button>
-        </div>
-
-        {/* Action Buttons */}
-        <div className="flex gap-2 mb-4">
-          <Button
-            variant="outline"
-            onClick={() => setSelectedParts(filteredAndSortedParts.map(p => p.id))}
-            className="bg-gray-800 border-gray-700 text-white hover:bg-gray-700"
-          >
-            Select All
-          </Button>
-          <Button
-            variant="outline"
-            onClick={() => setSelectedParts([])}
-            className="bg-gray-800 border-gray-700 text-white hover:bg-gray-700"
-          >
-            Select None
-          </Button>
-          <Button
-            disabled={selectedParts.length === 0}
-            onClick={handleAddToConfig}
-            className="bg-blue-600 hover:bg-blue-700 disabled:opacity-50"
-          >
-            Add Selected to Build
-          </Button>
-        </div>
-
-        {/* Parts Table */}
-        <Card className="bg-gray-800 border-gray-700">
-          <Table>
-            <TableHeader>
-              <TableRow className="border-gray-700">
-                <TableHead className="text-gray-300">
-                  <input type="checkbox" className="mr-2" />
-                  Name
-                </TableHead>
-                {partType === 'cpu' && (
-                  <>
-                    <TableHead className="text-gray-300">Cores</TableHead>
-                    <TableHead className="text-gray-300">Base Clock</TableHead>
-                    <TableHead className="text-gray-300">Socket</TableHead>
-                  </>
-                )}
-                {partType === 'gpu' && (
-                  <>
-                    <TableHead className="text-gray-300">Memory</TableHead>
-                    <TableHead className="text-gray-300">Core Clock</TableHead>
-                    <TableHead className="text-gray-300">Interface</TableHead>
-                  </>
-                )}
-                <TableHead className="text-gray-300">Rating</TableHead>
-                <TableHead className="text-gray-300">Price</TableHead>
-                <TableHead className="text-gray-300">Action</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {filteredAndSortedParts.map((part) => (
-                <TableRow key={part.id} className="border-gray-700 hover:bg-gray-750">
-                  <TableCell className="text-white">
-                    <div className="flex items-center space-x-3">
-                      <input 
-                        type="checkbox" 
-                        checked={selectedParts.includes(part.id)}
-                        onChange={() => handleSelectPart(part.id)}
-                      />
-                      <img 
-                        src={part.image} 
-                        alt={part.name} 
-                        className="w-12 h-12 rounded object-cover bg-gray-700"
-                      />
-                      <div>
-                        <div className="font-medium">{part.name}</div>
-                        {!part.inStock && (
-                          <Badge variant="secondary" className="bg-red-900/50 text-red-300">
-                            Out of Stock
-                          </Badge>
-                        )}
-                      </div>
-                    </div>
-                  </TableCell>
-                  
+          {/* Parts Table */}
+          <Card className="bg-gray-800/50 border-gray-600 backdrop-blur-sm">
+            <Table>
+              <TableHeader>
+                <TableRow className="border-gray-600">
+                  <TableHead className="text-gray-300">
+                    <input type="checkbox" className="mr-2" />
+                    Name
+                  </TableHead>
                   {partType === 'cpu' && (
                     <>
-                      <TableCell className="text-gray-300">{part.specs.cores}</TableCell>
-                      <TableCell className="text-gray-300">{part.specs.baseClk}</TableCell>
-                      <TableCell className="text-gray-300">{part.specs.socket}</TableCell>
+                      <TableHead className="text-gray-300">Cores</TableHead>
+                      <TableHead className="text-gray-300">Base Clock</TableHead>
+                      <TableHead className="text-gray-300">Socket</TableHead>
                     </>
                   )}
-                  
                   {partType === 'gpu' && (
                     <>
-                      <TableCell className="text-gray-300">{part.specs.memory}</TableCell>
-                      <TableCell className="text-gray-300">{part.specs.coreClock}</TableCell>
-                      <TableCell className="text-gray-300">{part.specs.interface}</TableCell>
+                      <TableHead className="text-gray-300">Memory</TableHead>
+                      <TableHead className="text-gray-300">Core Clock</TableHead>
+                      <TableHead className="text-gray-300">Interface</TableHead>
                     </>
                   )}
-                  
-                  <TableCell className="text-gray-300">
-                    <div className="flex items-center space-x-1">
-                      {renderStars(part.rating)}
-                      <span className="ml-2 text-sm">({part.reviewCount})</span>
-                    </div>
-                  </TableCell>
-                  
-                  <TableCell className="text-white font-bold">
-                    {part.price}
-                  </TableCell>
-                  
-                  <TableCell>
-                    <Button 
-                      size="sm"
-                      disabled={!part.inStock}
-                      onClick={handleAddToConfig}
-                      className="bg-blue-600 hover:bg-blue-700 disabled:opacity-50"
-                    >
-                      Add
-                    </Button>
-                  </TableCell>
+                  <TableHead className="text-gray-300">Rating</TableHead>
+                  <TableHead className="text-gray-300">Price</TableHead>
+                  <TableHead className="text-gray-300">Action</TableHead>
                 </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </Card>
+              </TableHeader>
+              <TableBody>
+                {filteredAndSortedParts.map((part) => (
+                  <TableRow key={part.id} className="border-gray-600 hover:bg-gray-700/30">
+                    <TableCell className="text-white">
+                      <div className="flex items-center space-x-3">
+                        <input 
+                          type="checkbox" 
+                          checked={selectedParts.includes(part.id)}
+                          onChange={() => handleSelectPart(part.id)}
+                        />
+                        <img 
+                          src={part.image} 
+                          alt={part.name} 
+                          className="w-12 h-12 rounded object-cover bg-gray-700"
+                        />
+                        <div>
+                          <div className="font-medium">{part.name}</div>
+                          {!part.inStock && (
+                            <Badge variant="secondary" className="bg-red-900/50 text-red-300">
+                              Out of Stock
+                            </Badge>
+                          )}
+                        </div>
+                      </div>
+                    </TableCell>
+                    
+                    {partType === 'cpu' && (
+                      <>
+                        <TableCell className="text-gray-300">{part.specs.cores}</TableCell>
+                        <TableCell className="text-gray-300">{part.specs.baseClk}</TableCell>
+                        <TableCell className="text-gray-300">{part.specs.socket}</TableCell>
+                      </>
+                    )}
+                    
+                    {partType === 'gpu' && (
+                      <>
+                        <TableCell className="text-gray-300">{part.specs.memory}</TableCell>
+                        <TableCell className="text-gray-300">{part.specs.coreClock}</TableCell>
+                        <TableCell className="text-gray-300">{part.specs.interface}</TableCell>
+                      </>
+                    )}
+                    
+                    <TableCell className="text-gray-300">
+                      <div className="flex items-center space-x-1">
+                        {renderStars(part.rating)}
+                        <span className="ml-2 text-sm">({part.reviewCount})</span>
+                      </div>
+                    </TableCell>
+                    
+                    <TableCell className="text-white font-bold">
+                      {formatPrice(part.price)}
+                    </TableCell>
+                    
+                    <TableCell>
+                      <Button 
+                        size="sm"
+                        disabled={!part.inStock}
+                        onClick={handleAddToConfig}
+                        className="bg-blue-600 hover:bg-blue-700 disabled:opacity-50"
+                      >
+                        Add
+                      </Button>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </Card>
+        </div>
       </div>
     </div>
   );
