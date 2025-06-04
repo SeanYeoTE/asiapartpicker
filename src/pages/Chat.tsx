@@ -1,3 +1,4 @@
+
 import { useState, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useToast } from "@/hooks/use-toast";
@@ -116,11 +117,11 @@ Important rules:
     <div className="min-h-screen bg-gradient-to-br from-blue-900 via-purple-900 to-pink-900">
       <Header currency={currency} onCurrencyChange={setCurrency} />
       
-      <div className="h-[calc(100vh-80px)] flex flex-col">
-        <div className="flex-1 flex flex-col lg:flex-row gap-6 p-6 max-w-7xl mx-auto w-full">
+      <div className="container mx-auto px-4 py-8">
+        <div className="flex flex-col lg:flex-row gap-8 max-w-7xl mx-auto">
           {/* Chat Section */}
-          <div className="lg:w-1/2 flex flex-col bg-gray-900/50 backdrop-blur-sm rounded-2xl border border-gray-700/50 overflow-hidden min-h-0">
-            <div className="p-6 border-b border-gray-700/50 flex-shrink-0">
+          <div className="lg:w-1/2 flex flex-col bg-gray-900/50 backdrop-blur-sm rounded-2xl border border-gray-700/50 overflow-hidden">
+            <div className="p-6 border-b border-gray-700/50">
               <div className="flex items-center justify-between mb-4">
                 <div className="flex items-center space-x-3">
                   <div className="w-10 h-10 bg-gradient-to-br from-blue-500 to-purple-600 rounded-xl flex items-center justify-center">
@@ -159,14 +160,14 @@ Important rules:
             </div>
             
             {error && (
-              <Alert variant="destructive" className="m-4 bg-red-900/50 border-red-800 flex-shrink-0">
+              <Alert variant="destructive" className="m-4 bg-red-900/50 border-red-800">
                 <AlertCircle className="h-4 w-4" />
                 <AlertTitle>Error</AlertTitle>
                 <AlertDescription>{error}</AlertDescription>
               </Alert>
             )}
             
-            <div className="flex-1 overflow-y-auto p-6 min-h-0">
+            <div className="flex-1 overflow-y-auto p-6 min-h-[400px] max-h-[600px]">
               <div className="space-y-4">
                 {messages
                   .filter(message => message.role !== 'system')
@@ -196,7 +197,7 @@ Important rules:
               </div>
             </div>
             
-            <div className="p-6 border-t border-gray-700/50 flex-shrink-0">
+            <div className="p-6 border-t border-gray-700/50">
               <div className="flex gap-3">
                 <Textarea
                   value={input}
@@ -223,8 +224,8 @@ Important rules:
           </div>
           
           {/* Build Recommendation Section */}
-          <div className="lg:w-1/2 bg-gray-900/50 backdrop-blur-sm rounded-2xl border border-gray-700/50 p-6 flex flex-col min-h-0">
-            <div className="mb-6 flex-shrink-0">
+          <div className="lg:w-1/2 bg-gray-900/50 backdrop-blur-sm rounded-2xl border border-gray-700/50 p-6">
+            <div className="mb-6">
               <div className="flex items-center justify-between mb-4">
                 <h2 className="text-white font-bold text-xl">Recommended Build</h2>
                 <Badge className="bg-green-900/50 text-green-300 border-green-700 px-3 py-1">
@@ -240,7 +241,7 @@ Important rules:
               </div>
             </div>
 
-            <div className="space-y-4 flex-1 overflow-y-auto min-h-0">
+            <div className="space-y-4 max-h-[600px] overflow-y-auto">
               {/* CPU Card */}
               <Card className="bg-gray-800/50 border-gray-700/50 p-4">
                 <div className="flex items-start justify-between">
@@ -453,7 +454,7 @@ Important rules:
               </Card>
             </div>
 
-            <div className="mt-6 p-4 bg-green-900/20 border border-green-700/50 rounded-xl backdrop-blur-sm flex-shrink-0">
+            <div className="mt-6 p-4 bg-green-900/20 border border-green-700/50 rounded-xl backdrop-blur-sm">
               <h4 className="text-green-300 font-semibold mb-2 flex items-center">
                 <div className="w-2 h-2 bg-green-400 rounded-full mr-2"></div>
                 Compatibility Verified
