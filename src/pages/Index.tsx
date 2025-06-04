@@ -1,13 +1,14 @@
-
 import { useEffect, useState } from 'react';
 import Header from '@/components/Header';
 import { MessageSquare, Wrench, Zap } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import { useCurrency } from '@/contexts/CurrencyContext';
 
 const Index = () => {
   const [loaded, setLoaded] = useState(false);
   const [prompt, setPrompt] = useState('');
   const navigate = useNavigate();
+  const { currency, setCurrency } = useCurrency();
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -27,7 +28,7 @@ const Index = () => {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-900 via-purple-900 to-pink-900 text-white">
-      <Header />
+      <Header currency={currency} onCurrencyChange={setCurrency} />
       
       <div className="container mx-auto px-4 py-16 max-w-4xl">
         <div className={`text-center transition-opacity duration-700 ${loaded ? 'opacity-100' : 'opacity-0'}`}>
