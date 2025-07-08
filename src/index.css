@@ -1,3 +1,4 @@
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -82,14 +83,8 @@
     --sidebar-ring: 217.2 91.2% 59.8%;
   }
 
-  /* Custom Fonts */
-  @font-face {
-    font-family: 'Arcade';
-    src: url('/fonts/arcade.woff2') format('woff2');
-    font-weight: normal;
-    font-style: normal;
-    font-display: swap;
-  }
+  /* Slack-inspired typography */
+  @import url('https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,300;0,400;0,700;0,900;1,300;1,400;1,700;1,900&display=swap');
 }
 
 @layer base {
@@ -98,56 +93,33 @@
   }
 
   body {
-    @apply bg-arcade-dark text-white;
+    @apply bg-white text-gray-900;
+    font-family: 'Lato', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif;
     font-feature-settings: "rlig" 1, "calt" 1;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
 }
 
+/* Slack-inspired utilities */
+.slack-card {
+  @apply bg-white border border-gray-200 rounded-xl shadow-sm hover:shadow-md transition-shadow;
+}
+
+.slack-button-primary {
+  @apply bg-purple-600 text-white px-6 py-3 rounded-lg font-semibold hover:bg-purple-700 transition-colors;
+}
+
+.slack-button-secondary {
+  @apply border border-gray-300 text-gray-700 px-6 py-3 rounded-lg font-semibold hover:bg-gray-50 transition-colors;
+}
+
+.slack-input {
+  @apply border border-gray-300 rounded-lg px-4 py-3 text-gray-900 placeholder-gray-500 focus:border-purple-500 focus:ring-2 focus:ring-purple-200 transition-colors;
+}
+
 .gradient-text {
-  @apply bg-clip-text text-transparent bg-gradient-to-r from-arcade-purple to-arcade-pink;
-}
-
-.terminal {
-  background-color: #11141F;
-  border-radius: 8px;
-  padding: 16px;
-  font-family: monospace;
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.25);
-}
-
-.terminal-header {
-  display: flex;
-  align-items: center;
-  margin-bottom: 10px;
-}
-
-.terminal-button {
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-  margin-right: 6px;
-}
-
-.close-button {
-  background-color: #FF5F56;
-}
-
-.minimize-button {
-  background-color: #FFBD2E;
-}
-
-.maximize-button {
-  background-color: #27C93F;
-}
-
-.cursor {
-  display: inline-block;
-  width: 8px;
-  height: 15px;
-  background-color: #7B68EE;
-  animation: cursor-blink 1s step-end infinite;
-  margin-left: 2px;
-  vertical-align: middle;
+  @apply bg-clip-text text-transparent bg-gradient-to-r from-purple-600 to-pink-600;
 }
 
 /* Animations for page elements */
@@ -174,9 +146,4 @@
 
 .delay-500 {
   animation-delay: 500ms;
-}
-
-/* Custom styles for game workspace */
-.clip-path-triangle {
-  clip-path: polygon(50% 0%, 0% 100%, 100% 100%);
 }
