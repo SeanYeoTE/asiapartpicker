@@ -31,6 +31,7 @@ interface PCPart {
   reviewCount: number;
   price: number;
   inStock: boolean;
+  category?: string;
 }
 
 const mockParts: { [key: string]: PCPart[] } = {
@@ -131,6 +132,21 @@ const mockParts: { [key: string]: PCPart[] } = {
       reviewCount: 743,
       price: 155,
       inStock: true
+    },
+    {
+      id: '2',
+      name: 'ASUS ROG STRIX B550-F',
+      image: '/placeholder.svg',
+      specs: {
+        socket: 'AM4',
+        formFactor: 'ATX',
+        memorySlots: '4',
+        maxMemory: '128GB'
+      },
+      rating: 4.7,
+      reviewCount: 892,
+      price: 189,
+      inStock: true
     }
   ]
 };
@@ -138,7 +154,8 @@ const mockParts: { [key: string]: PCPart[] } = {
 export default function PartSelector() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const partType = searchParams.get('type') || 'cpu';
+  const partType = searchParams.get('type') || '';
+  const fromBuild = searchParams.get('from') === 'build'; // Track if coming from build recommendation
   const { currency, setCurrency, formatPrice } = useCurrency();
   
   const [searchTerm, setSearchTerm] = useState('');
@@ -146,10 +163,19 @@ export default function PartSelector() {
   const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('asc');
   const [filterInStock, setFilterInStock] = useState(false);
   const [selectedParts, setSelectedParts] = useState<string[]>([]);
+  const [selectedPartType, setSelectedPartType] = useState(partType);
 
-  const parts = mockParts[partType] || [];
+  // Get all parts when no specific type is selected, or filtered parts when type is selected
+  const getAllParts = () => {
+    if (!selectedPartType) {
+      return Object.entries(mockParts).flatMap(([type, parts]) => 
+        parts.map(part => ({ ...part, category: type }))
+      );
+    }
+    return (mockParts[selectedPartType] || []).map(part => ({ ...part, category: selectedPartType }));
+  };
 
-  const filteredAndSortedParts = parts
+  const filteredAndSortedParts = getAllParts()
     .filter(part => {
       const matchesSearch = part.name.toLowerCase().includes(searchTerm.toLowerCase());
       const matchesStock = !filterInStock || part.inStock;
@@ -209,7 +235,10 @@ export default function PartSelector() {
                 <span>Back to Chat</span>
               </button>
               <h1 className="text-gray-900 font-bold text-3xl">
-                {partType.charAt(0).toUpperCase() + partType.slice(1)} Components
+                {selectedPartType ? 
+                  `${selectedPartType.charAt(0).toUpperCase() + selectedPartType.slice(1)} Components` : 
+                  'Browse PC Parts'
+                }
               </h1>
             </div>
             
@@ -221,10 +250,25 @@ export default function PartSelector() {
           {/* Search and Filter Controls */}
           <Card className="slack-card p-6 mb-6">
             <div className="flex flex-wrap gap-4">
+              {/* Part Type Filter - only show when browsing all parts */}
+              {!fromBuild && (
+                <Select value={selectedPartType} onValueChange={setSelectedPartType}>
+                  <SelectTrigger className="w-48 slack-input">
+                    <SelectValue placeholder="All Part Types" />
+                  </SelectTrigger>
+                  <SelectContent className="bg-white border-gray-200 shadow-lg">
+                    <SelectItem value="">All Parts</SelectItem>
+                    <SelectItem value="cpu">CPU/Processor</SelectItem>
+                    <SelectItem value="gpu">Graphics Card</SelectItem>
+                    <SelectItem value="motherboard">Motherboard</SelectItem>
+                  </SelectContent>
+                </Select>
+              )}
+              
               <div className="relative flex-1 min-w-80">
                 <Search className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
                 <Input
-                  placeholder={`Search ${partType}s...`}
+                  placeholder={selectedPartType ? `Search ${selectedPartType}s...` : "Search all parts..."}
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
                   className="pl-10 slack-input"
@@ -295,14 +339,17 @@ export default function PartSelector() {
                     <input type="checkbox" className="mr-3" />
                     Component
                   </TableHead>
-                  {partType === 'cpu' && (
+                  {!selectedPartType && (
+                    <TableHead className="text-gray-700 font-semibold">Category</TableHead>
+                  )}
+                  {selectedPartType === 'cpu' && (
                     <>
                       <TableHead className="text-gray-700 font-semibold">Cores</TableHead>
                       <TableHead className="text-gray-700 font-semibold">Base Clock</TableHead>
                       <TableHead className="text-gray-700 font-semibold">Socket</TableHead>
                     </>
                   )}
-                  {partType === 'gpu' && (
+                  {selectedPartType === 'gpu' && (
                     <>
                       <TableHead className="text-gray-700 font-semibold">Memory</TableHead>
                       <TableHead className="text-gray-700 font-semibold">Core Clock</TableHead>
@@ -341,7 +388,18 @@ export default function PartSelector() {
                       </div>
                     </TableCell>
                     
-                    {partType === 'cpu' && (
+                    {/* Category column when showing all parts */}
+                    {!selectedPartType && (
+                      <TableCell className="text-gray-700 capitalize">
+                        <Badge variant="outline" className="bg-gray-100">
+                          {part.category === 'cpu' ? 'CPU' : 
+                           part.category === 'gpu' ? 'GPU' : 
+                           part.category?.replace(/([A-Z])/g, ' $1').trim()}
+                        </Badge>
+                      </TableCell>
+                    )}
+                    
+                    {selectedPartType === 'cpu' && (
                       <>
                         <TableCell className="text-gray-700">{part.specs.cores}</TableCell>
                         <TableCell className="text-gray-700">{part.specs.baseClk}</TableCell>
@@ -349,7 +407,7 @@ export default function PartSelector() {
                       </>
                     )}
                     
-                    {partType === 'gpu' && (
+                    {selectedPartType === 'gpu' && (
                       <>
                         <TableCell className="text-gray-700">{part.specs.memory}</TableCell>
                         <TableCell className="text-gray-700">{part.specs.coreClock}</TableCell>
