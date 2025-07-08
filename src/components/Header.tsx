@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Globe, Search } from 'lucide-react';
+import { Globe } from 'lucide-react';
 
 interface Currency {
   code: string;
@@ -36,23 +36,20 @@ const Header = ({ currency = 'SGD', onCurrencyChange }: HeaderProps) => {
   }, []);
 
   const navLinks = [
-    { path: '/', label: 'Features' },
-    { path: '/chat', label: 'Solutions' },
-    { path: '/chat-demo', label: 'Enterprise' },
-    { path: '/part-selector', label: 'Resources' },
+    { path: '/chat', label: 'Chat Assistant' },
+    { path: '/part-selector', label: 'Browse Parts' },
   ];
 
   const selectedCurrency = currencies.find(c => c.code === currency) || currencies[0];
-  const isHomePage = location.pathname === '/';
 
   return (
     <header className={`py-4 border-b border-gray-200 bg-white transition-opacity duration-700 ${loaded ? 'opacity-100' : 'opacity-0'}`}>
       <div className="container mx-auto px-4">
         <div className="flex items-center justify-between">
           {/* Logo */}
-          <Link to="/" className="flex items-center space-x-2 hover:opacity-80 transition-opacity">
+          <Link to="/" className="flex items-center space-x-3 hover:opacity-80 transition-opacity">
             <div className="w-8 h-8 bg-gradient-to-br from-purple-600 to-pink-600 rounded-lg flex items-center justify-center">
-              <span className="text-white font-bold text-sm">🧠</span>
+              <span className="text-white font-bold text-sm">PC</span>
             </div>
             <span className="font-bold text-xl text-gray-900">PC Builder</span>
           </Link>
@@ -79,13 +76,6 @@ const Header = ({ currency = 'SGD', onCurrencyChange }: HeaderProps) => {
           
           {/* Right side actions */}
           <div className="flex items-center space-x-4">
-            {/* Search icon for non-home pages */}
-            {!isHomePage && (
-              <button className="p-2 text-gray-500 hover:text-gray-700 transition-colors">
-                <Search size={20} />
-              </button>
-            )}
-            
             {/* Currency selector */}
             <div className="flex items-center space-x-2">
               <Globe size={16} className="text-gray-500" />
@@ -112,21 +102,13 @@ const Header = ({ currency = 'SGD', onCurrencyChange }: HeaderProps) => {
               </Select>
             </div>
             
-            {/* Action buttons */}
-            <div className="flex items-center space-x-3">
-              <Link 
-                to="/chat" 
-                className="text-sm font-medium text-gray-700 hover:text-purple-600 transition-colors"
-              >
-                Sign in
-              </Link>
-              <Link 
-                to="/chat-demo"
-                className="bg-purple-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-purple-700 transition-colors"
-              >
-                GET STARTED
-              </Link>
-            </div>
+            {/* Action button */}
+            <Link 
+              to="/chat"
+              className="slack-button-primary text-sm"
+            >
+              Get Started
+            </Link>
           </div>
         </div>
       </div>
