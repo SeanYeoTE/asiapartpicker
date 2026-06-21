@@ -1,14 +1,14 @@
-
+'use client';
 import { useState } from 'react';
 import { ArrowRight } from 'lucide-react';
 import { useToast } from "@/hooks/use-toast";
-import { useNavigate } from 'react-router-dom';
+import { useRouter } from 'next/navigation';
 
 const EmailForm = () => {
   const [buildRequirements, setBuildRequirements] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const { toast } = useToast();
-  const navigate = useNavigate();
+  const router = useRouter();
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -25,7 +25,7 @@ const EmailForm = () => {
     
     // Navigate to the chat interface with the build requirements
     setTimeout(() => {
-      navigate('/chat', { state: { initialPrompt: buildRequirements } });
+      router.push('/chat');
       setIsSubmitting(false);
     }, 500);
   };

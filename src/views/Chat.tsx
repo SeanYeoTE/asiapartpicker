@@ -1,5 +1,6 @@
+'use client';
 import { useState, useRef, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useRouter } from 'next/navigation';
 import { useToast } from "@/hooks/use-toast";
 import { useOpenAI } from '../hooks/use-openai';
 import { Message } from '../types/openai';
@@ -17,7 +18,7 @@ import {
 } from 'lucide-react';
 
 export default function Chat() {
-  const navigate = useNavigate();
+  const router = useRouter();
   const { toast } = useToast();
   const { currency, setCurrency, formatPrice } = useCurrency();
   const [input, setInput] = useState('');
@@ -103,7 +104,7 @@ Important rules:
   };
 
   const handlePartChange = (partType: string) => {
-    navigate(`/part-selector?type=${partType.toLowerCase()}`);
+    router.push(`/part-selector?type=${partType.toLowerCase()}`);
   };
 
   const totalPrice = Object.values(currentBuild).reduce((sum, part) => {

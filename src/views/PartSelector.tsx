@@ -1,6 +1,6 @@
-
-import { useState, useEffect } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+'use client';
+import { useState } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { Button } from '../components/ui/button';
 import { Card } from '../components/ui/card';
 import { Badge } from '../components/ui/badge';
@@ -152,13 +152,14 @@ const mockParts: { [key: string]: PCPart[] } = {
 };
 
 export default function PartSelector() {
-  const navigate = useNavigate();
-  const [searchParams] = useSearchParams();
+  const router = useRouter();
+  const searchParams = useSearchParams();
   const partType = searchParams.get('type') || '';
   const fromBuild = searchParams.get('from') === 'build'; // Track if coming from build recommendation
   const { currency, setCurrency, formatPrice } = useCurrency();
   
   const [searchTerm, setSearchTerm] = useState('');
+  // ponytail: removed unused useEffect import | upgrade: add when side effects needed
   const [sortBy, setSortBy] = useState('name');
   const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('asc');
   const [filterInStock, setFilterInStock] = useState(false);
@@ -182,8 +183,8 @@ export default function PartSelector() {
       return matchesSearch && matchesStock;
     })
     .sort((a, b) => {
-      let aValue: any = a[sortBy as keyof PCPart];
-      let bValue: any = b[sortBy as keyof PCPart];
+      let aValue = a[sortBy as keyof PCPart] as string | number | boolean | undefined;
+      let bValue = b[sortBy as keyof PCPart] as string | number | boolean | undefined;
       
       if (sortBy === 'price') {
         aValue = a.price;
@@ -206,7 +207,7 @@ export default function PartSelector() {
 
   const handleAddToConfig = () => {
     // Navigate back to chat with selected part
-    navigate('/chat');
+    router.push('/chat');
   };
 
   const renderStars = (rating: number) => {
@@ -228,7 +229,7 @@ export default function PartSelector() {
           <div className="flex items-center justify-between mb-8">
             <div className="flex items-center">
               <button 
-                onClick={() => navigate('/chat')}
+                onClick={() => router.push('/chat')}
                 className="text-gray-600 hover:text-gray-900 flex items-center mr-6 transition-colors"
               >
                 <ArrowLeft size={20} className="mr-2" />

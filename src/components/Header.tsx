@@ -1,6 +1,8 @@
 
+'use client';
 import { useEffect, useState } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Globe } from 'lucide-react';
 
@@ -29,7 +31,7 @@ export interface HeaderProps {
 
 const Header = ({ currency = 'SGD', onCurrencyChange }: HeaderProps) => {
   const [loaded, setLoaded] = useState(false);
-  const location = useLocation();
+  const pathname = usePathname();
 
   useEffect(() => {
     setLoaded(true);
@@ -47,7 +49,7 @@ const Header = ({ currency = 'SGD', onCurrencyChange }: HeaderProps) => {
       <div className="container mx-auto px-4">
         <div className="flex items-center justify-between">
           {/* Logo */}
-          <Link to="/" className="flex items-center space-x-3 hover:opacity-80 transition-opacity">
+          <Link href="/" className="flex items-center space-x-3 hover:opacity-80 transition-opacity">
             <div className="w-8 h-8 bg-gradient-to-br from-purple-600 to-pink-600 rounded-lg flex items-center justify-center">
               <span className="text-white font-bold text-sm">PC</span>
             </div>
@@ -59,11 +61,11 @@ const Header = ({ currency = 'SGD', onCurrencyChange }: HeaderProps) => {
             <ul className="flex space-x-8">
               {navLinks.map((link) => (
                 <li key={link.path}>
-                  <Link 
-                    to={link.path} 
+                  <Link
+                    href={link.path}
                     className={`text-sm font-medium transition-colors hover:text-purple-600 ${
-                      location.pathname === link.path 
-                        ? 'text-purple-600' 
+                      pathname === link.path
+                        ? 'text-purple-600'
                         : 'text-gray-700'
                     }`}
                   >
@@ -103,8 +105,8 @@ const Header = ({ currency = 'SGD', onCurrencyChange }: HeaderProps) => {
             </div>
             
             {/* Action button */}
-            <Link 
-              to="/chat"
+            <Link
+              href="/chat"
               className="slack-button-primary text-sm"
             >
               Get Started
