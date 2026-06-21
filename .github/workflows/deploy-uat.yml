@@ -1,0 +1,26 @@
+name: Deploy UAT
+
+on:
+  push:
+    branches: [uat]
+
+jobs:
+  deploy-uat:
+    runs-on: ubuntu-latest
+    environment: uat
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL_UAT }}
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY_UAT }}
+          NEXT_PUBLIC_OPENAI_API_KEY: ${{ secrets.NEXT_PUBLIC_OPENAI_API_KEY_UAT }}
+          NEXT_PUBLIC_APP_ENV: uat
+      # Add your deployment step here (Vercel, Netlify, etc.)
+      # - name: Deploy to Vercel
+      #   run: npx vercel deploy --prod --token ${{ secrets.VERCEL_TOKEN }}
