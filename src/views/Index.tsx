@@ -1,14 +1,14 @@
-
+'use client';
 import { useEffect, useState } from 'react';
 import Header from '@/components/Header';
 import { MessageSquare, Wrench, Zap, ArrowRight } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
+import { useRouter } from 'next/navigation';
 import { useCurrency } from '@/contexts/CurrencyContext';
 
 const Index = () => {
   const [loaded, setLoaded] = useState(false);
   const [prompt, setPrompt] = useState('');
-  const navigate = useNavigate();
+  const router = useRouter();
   const { currency, setCurrency } = useCurrency();
 
   useEffect(() => {
@@ -20,11 +20,7 @@ const Index = () => {
   }, []);
 
   const handleStartBuilding = () => {
-    if (prompt.trim()) {
-      navigate('/chat', { state: { initialPrompt: prompt } });
-    } else {
-      navigate('/chat-demo');
-    }
+    router.push(prompt.trim() ? '/chat' : '/chat-demo');
   };
 
   return (

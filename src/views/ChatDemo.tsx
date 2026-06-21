@@ -1,4 +1,4 @@
-
+'use client';
 import { ChatInterface } from '../components/ChatInterface';
 import { Card } from '../components/ui/card';
 import { validateEnv } from '../lib/env';
@@ -50,9 +50,9 @@ export function ChatDemo() {
                   </div>
                   <div>
                     <p className="font-medium text-gray-900">Describe your needs</p>
-                    <p className="text-sm">Tell us your budget, what you'll use the PC for, and any preferences.</p>
+                    <p className="text-sm">Tell us your budget, what you&apos;ll use the PC for, and any preferences.</p>
                     <div className="bg-gray-50 p-3 rounded-lg mt-2 text-sm font-mono">
-                      "I need a gaming PC for $1500 that can run modern games at high settings. I prefer AMD processors."
+                      &quot;I need a gaming PC for $1500 that can run modern games at high settings. I prefer AMD processors.&quot;
                     </div>
                   </div>
                 </div>

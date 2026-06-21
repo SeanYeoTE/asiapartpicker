@@ -1,4 +1,4 @@
-import Chat from '@/pages/Chat';
+import Chat from '@/views/Chat';
 
 export default function ChatPage() {
   return <Chat />;
